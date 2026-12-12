@@ -21,7 +21,7 @@ const TABS: { value: Tab; label: string; icon: React.ComponentType<{ className?:
 ];
 
 const Admin: FC = () => {
-  const { session, loading, signOut } = useAuth();
+  const { session, loading, signOut, recovery } = useAuth();
   const [tab, setTab] = useState<Tab>('orders');
 
   const goHome = () => {
@@ -37,7 +37,7 @@ const Admin: FC = () => {
     );
   }
 
-  if (!session) {
+  if (!session || recovery) {
     return <Login />;
   }
 

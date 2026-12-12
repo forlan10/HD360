@@ -3,7 +3,7 @@ import { Gamepad, Lock, Mail, ArrowLeft, Loader2, AlertCircle } from 'lucide-rea
 import { useAuth } from '@/lib/auth';
 
 const Login: FC = () => {
-  const { signIn } = useAuth();
+  const { signIn, recovery, setPassword: savePassword } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -11,10 +11,10 @@ const Login: FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !password.trim()) return;
+    if (!password.trim() || (!recovery && !email.trim())) return;
     setLoading(true);
     setError(null);
-    const { error } = await signIn(email.trim(), password);
+    const { error } = recovery ? await savePassword(password) : await signIn(email.trim(), password);
     setLoading(false);
     if (error) setError(error);
   };
@@ -38,11 +38,11 @@ const Login: FC = () => {
             <Gamepad className="w-8 h-8 text-xbox-400" />
           </div>
           <h1 className="text-2xl font-bold text-white font-heading">Painel Administrativo</h1>
-          <p className="text-sm text-neutral-500 mt-1">Faça login para gerenciar a loja</p>
+          <p className="text-sm text-neutral-500 mt-1">{recovery ? 'Defina sua nova senha' : 'Faça login para gerenciar a loja'}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="bg-neutral-900/80 backdrop-blur border border-neutral-800 rounded-2xl p-6 space-y-4">
-          <div>
+          {!recovery && (<div>
             <label className="block text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-2">E-mail</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-500" />
@@ -55,10 +55,10 @@ const Login: FC = () => {
                 className="w-full bg-neutral-800 border border-neutral-700 rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-xbox-500 focus:ring-1 focus:ring-xbox-500 transition-colors"
               />
             </div>
-          </div>
+          </div>)}
 
           <div>
-            <label className="block text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-2">Senha</label>
+            <label className="block text-xs font-semibold text-neutral-400 uppercase tracking-wider mb-2">{recovery ? 'Nova senha' : 'Senha'}</label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-500" />
               <input
@@ -66,7 +66,7 @@ const Login: FC = () => {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                autoComplete="current-password"
+                autoComplete={recovery ? 'new-password' : 'current-password'}
                 className="w-full bg-neutral-800 border border-neutral-700 rounded-xl pl-11 pr-4 py-3 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-xbox-500 focus:ring-1 focus:ring-xbox-500 transition-colors"
               />
             </div>
@@ -81,10 +81,10 @@ const Login: FC = () => {
 
           <button
             type="submit"
-            disabled={loading || !email.trim() || !password.trim()}
+            disabled={loading || !password.trim() || (!recovery && !email.trim())}
             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-xbox-500 text-white font-semibold hover:bg-xbox-400 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? <><Loader2 className="w-5 h-5 animate-spin" /> Entrando...</> : 'Entrar'}
+            {loading ? <><Loader2 className="w-5 h-5 animate-spin" /> Aguarde...</> : recovery ? 'Salvar senha e entrar' : 'Entrar'}
           </button>
         </form>
 
