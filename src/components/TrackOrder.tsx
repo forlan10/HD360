@@ -23,7 +23,7 @@ const TrackOrder: FC<{
   const searchById = async (id: string) => {
     setLoading(true);
     setNotFound(false);
-    const { data, error } = await supabase.rpc('track_order', {
+    const { data, error } = await supabase.rpc('hd360_track_order', {
       p_phone: null,
       p_order_id: id,
     }).maybeSingle();
@@ -41,7 +41,7 @@ const TrackOrder: FC<{
     if (!q) return;
     setLoading(true);
     setNotFound(false);
-    const { data, error } = await supabase.rpc('track_order', {
+    const { data, error } = await supabase.rpc('hd360_track_order', {
       p_phone: q,
       p_order_id: q,
     }).maybeSingle();

@@ -46,9 +46,9 @@ const Funnel: FC = () => {
       setLoadingCatalog(true);
       setCatalogError(false);
       const [gamesRes, accRes, settingsRes] = await Promise.all([
-        supabase.from('games').select('*').order('name'),
-        supabase.from('accessories').select('*').order('name'),
-        supabase.from('store_settings').select('*').eq('id', 1).maybeSingle(),
+        supabase.from('hd360_games').select('*').order('name'),
+        supabase.from('hd360_accessories').select('*').order('name'),
+        supabase.from('hd360_store_settings').select('*').eq('id', 1).maybeSingle(),
       ]);
       if (gamesRes.error || accRes.error || settingsRes.error) {
         setCatalogError(true);
@@ -147,7 +147,7 @@ const Funnel: FC = () => {
       id: g.id, name: g.name, genre: g.genre, status: 'pendente' as const,
     }));
 
-    const { data, error } = await supabase.from('orders').insert({
+    const { data, error } = await supabase.from('hd360_orders').insert({
       customer_name: name.trim(),
       customer_phone: phone.trim(),
       neighborhood: neighborhood.trim(),
@@ -176,12 +176,12 @@ const Funnel: FC = () => {
         order_id: newOrderId,
         status: 'pendente' as const,
       }));
-      await supabase.from('game_suggestions').insert(suggestionRows);
+      await supabase.from('hd360_game_suggestions').insert(suggestionRows);
     }
 
     // Auto-create a lead from the order data
     const interestsText = `${model} • ${selectedGames.length} jogos`;
-    await supabase.from('leads').insert({
+    await supabase.from('hd360_leads').insert({
       name: name.trim(),
       phone: phone.trim(),
       neighborhood: neighborhood.trim(),
@@ -199,7 +199,7 @@ const Funnel: FC = () => {
   const addAccessoriesToOrder = async () => {
     if (orderId && selectedAccessories.length > 0) {
       const accSnapshots: SelectedAccessory[] = selectedAccessories.map((a) => ({ id: a.id, name: a.name, price: a.price }));
-      await supabase.from('orders').update({ selected_accessories: accSnapshots }).eq('id', orderId);
+      await supabase.from('hd360_orders').update({ selected_accessories: accSnapshots }).eq('id', orderId);
     }
     goToNextPostPurchaseStep('upsell');
   };

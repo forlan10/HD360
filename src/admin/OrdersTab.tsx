@@ -31,8 +31,8 @@ const OrdersTab: FC = () => {
     setLoading(true);
     setError(false);
     const [ordersRes, libRes] = await Promise.all([
-      supabase.from('orders').select('*').order('created_at', { ascending: false }),
-      supabase.from('master_library').select('*'),
+      supabase.from('hd360_orders').select('*').order('created_at', { ascending: false }),
+      supabase.from('hd360_master_library').select('*'),
     ]);
     if (ordersRes.error || libRes.error) setError(true);
     else {
@@ -49,13 +49,13 @@ const OrdersTab: FC = () => {
   const updateStatus = async (id: string, status: OrderStatus) => {
     setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
     if (selectedOrder?.id === id) setSelectedOrder((prev) => prev ? { ...prev, status } : null);
-    await supabase.from('orders').update({ status }).eq('id', id);
+    await supabase.from('hd360_orders').update({ status }).eq('id', id);
   };
 
   const deleteOrder = async (id: string) => {
     setOrders((prev) => prev.filter((o) => o.id !== id));
     if (selectedOrder?.id === id) setSelectedOrder(null);
-    await supabase.from('orders').delete().eq('id', id);
+    await supabase.from('hd360_orders').delete().eq('id', id);
   };
 
   const updateGameStatus = async (orderId: string, gameId: string, newStatus: GameProductionStatus) => {
@@ -69,7 +69,7 @@ const OrdersTab: FC = () => {
     setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, selected_games: updatedGames } : o)));
     if (selectedOrder?.id === orderId) setSelectedOrder((prev) => prev ? { ...prev, selected_games: updatedGames } : null);
 
-    await supabase.from('orders').update({ selected_games: updatedGames }).eq('id', orderId);
+    await supabase.from('hd360_orders').update({ selected_games: updatedGames }).eq('id', orderId);
   };
 
   const filtered = orders.filter((o) =>

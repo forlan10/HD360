@@ -18,8 +18,8 @@ const LibraryTab: FC = () => {
     setLoading(true);
     setError(false);
     const [libRes, gamesRes] = await Promise.all([
-      supabase.from('master_library').select('*').order('game_name'),
-      supabase.from('games').select('*').order('name'),
+      supabase.from('hd360_master_library').select('*').order('game_name'),
+      supabase.from('hd360_games').select('*').order('name'),
     ]);
     if (libRes.error || gamesRes.error) {
       setError(true);
@@ -34,7 +34,7 @@ const LibraryTab: FC = () => {
 
   const deleteEntry = async (id: string) => {
     setEntries((prev) => prev.filter((e) => e.id !== id));
-    await supabase.from('master_library').delete().eq('id', id);
+    await supabase.from('hd360_master_library').delete().eq('id', id);
   };
 
   const updateEntry = (updated: MasterLibraryEntry) => {
@@ -204,7 +204,7 @@ const AddGameForm: FC<{ games: Game[]; onClose: () => void; onSaved: () => void 
       special_install: specialInstall.trim() || null,
     };
 
-    const { error: insertError } = await supabase.from('master_library').insert(payload);
+    const { error: insertError } = await supabase.from('hd360_master_library').insert(payload);
     setSaving(false);
 
     if (insertError) {
@@ -296,7 +296,7 @@ const EditGameForm: FC<{ entry: MasterLibraryEntry; onClose: () => void; onSaved
     };
 
     const { data, error: updateError } = await supabase
-      .from('master_library')
+      .from('hd360_master_library')
       .update(updates)
       .eq('id', entry.id)
       .select('*')
@@ -444,7 +444,7 @@ const ImportLibrary: FC<{ onClose: () => void; onDone: () => void }> = ({ onClos
     const payload = names.map((n) => ({ game_name: n.trim() }));
 
     setImporting(true);
-    const { error: insertError } = await supabase.from('master_library').insert(payload);
+    const { error: insertError } = await supabase.from('hd360_master_library').insert(payload);
     setImporting(false);
 
     if (insertError) {

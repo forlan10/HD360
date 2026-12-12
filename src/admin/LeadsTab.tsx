@@ -47,7 +47,7 @@ const LeadsTab: FC = () => {
   const load = async () => {
     setLoading(true);
     setError(false);
-    const { data, error } = await supabase.from('leads').select('*').order('created_at', { ascending: false });
+    const { data, error } = await supabase.from('hd360_leads').select('*').order('created_at', { ascending: false });
     if (error) setError(true);
     else setLeads(data || []);
     setLoading(false);
@@ -57,12 +57,12 @@ const LeadsTab: FC = () => {
 
   const updateStatus = async (id: string, status: LeadStatus) => {
     setLeads((prev) => prev.map((l) => (l.id === id ? { ...l, status, updated_at: new Date().toISOString() } : l)));
-    await supabase.from('leads').update({ status, updated_at: new Date().toISOString() }).eq('id', id);
+    await supabase.from('hd360_leads').update({ status, updated_at: new Date().toISOString() }).eq('id', id);
   };
 
   const deleteLead = async (id: string) => {
     setLeads((prev) => prev.filter((l) => l.id !== id));
-    await supabase.from('leads').delete().eq('id', id);
+    await supabase.from('hd360_leads').delete().eq('id', id);
   };
 
   // Unique neighborhoods for filter dropdown
@@ -290,9 +290,9 @@ const LeadForm: FC<{ lead: Lead | null; onClose: () => void; onSaved: () => void
       updated_at: new Date().toISOString(),
     };
     if (lead) {
-      await supabase.from('leads').update(payload).eq('id', lead.id);
+      await supabase.from('hd360_leads').update(payload).eq('id', lead.id);
     } else {
-      await supabase.from('leads').insert(payload);
+      await supabase.from('hd360_leads').insert(payload);
     }
     setSaving(false);
     onSaved();

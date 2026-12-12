@@ -22,7 +22,7 @@ const GamesTab: FC = () => {
   const load = async () => {
     setLoading(true);
     setError(false);
-    const { data, error } = await supabase.from('games').select('*').order('name');
+    const { data, error } = await supabase.from('hd360_games').select('*').order('name');
     if (error) setError(true);
     else setGames(data || []);
     setLoading(false);
@@ -31,7 +31,7 @@ const GamesTab: FC = () => {
   const loadSuggestions = async () => {
     setSuggestionsLoading(true);
     setSuggestionsError(false);
-    const { data, error } = await supabase.from('game_suggestions').select('*').eq('status', 'pendente').order('created_at', { ascending: false });
+    const { data, error } = await supabase.from('hd360_game_suggestions').select('*').eq('status', 'pendente').order('created_at', { ascending: false });
     if (error) setSuggestionsError(true);
     else setSuggestions(data || []);
     setSuggestionsLoading(false);
@@ -41,7 +41,7 @@ const GamesTab: FC = () => {
 
   const deleteGame = async (id: string) => {
     setGames((prev) => prev.filter((g) => g.id !== id));
-    await supabase.from('games').delete().eq('id', id);
+    await supabase.from('hd360_games').delete().eq('id', id);
   };
 
   const filtered = games.filter((g) =>
@@ -72,7 +72,7 @@ const GamesTab: FC = () => {
   const discardSuggestion = async (group: { items: GameSuggestion[] }) => {
     const ids = group.items.map((i) => i.id);
     setSuggestions((prev) => prev.filter((s) => !ids.includes(s.id)));
-    await supabase.from('game_suggestions').update({ status: 'descartado' }).in('id', ids);
+    await supabase.from('hd360_game_suggestions').update({ status: 'descartado' }).in('id', ids);
   };
 
   const acceptSuggestion = (group: { game_name: string; items: GameSuggestion[] }) => {
@@ -89,7 +89,7 @@ const GamesTab: FC = () => {
     const pendingIds = (window as unknown as Record<string, unknown>).__pendingSuggestionIds as string[] | undefined;
     if (pendingIds && pendingIds.length > 0) {
       setSuggestions((prev) => prev.filter((s) => !pendingIds.includes(s.id)));
-      await supabase.from('game_suggestions').update({ status: 'adicionado' }).in('id', pendingIds);
+      await supabase.from('hd360_game_suggestions').update({ status: 'adicionado' }).in('id', pendingIds);
       delete (window as unknown as Record<string, unknown>).__pendingSuggestionIds;
     }
     load();
@@ -232,9 +232,9 @@ const GameForm: FC<{ game: Game | null; onClose: () => void; onSaved: () => void
     setSaving(true);
     const payload = { name: name.trim(), genre: genre.trim(), year: year ? parseInt(year) : null };
     if (game?.id) {
-      await supabase.from('games').update(payload).eq('id', game.id);
+      await supabase.from('hd360_games').update(payload).eq('id', game.id);
     } else {
-      await supabase.from('games').insert(payload);
+      await supabase.from('hd360_games').insert(payload);
     }
     setSaving(false);
     onSaved();
@@ -301,7 +301,7 @@ const ImportJson: FC<{ onClose: () => void; onDone: () => void }> = ({ onClose, 
     }));
 
     setImporting(true);
-    const { error } = await supabase.from('games').insert(payload);
+    const { error } = await supabase.from('hd360_games').insert(payload);
     setImporting(false);
 
     if (error) {

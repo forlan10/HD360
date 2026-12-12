@@ -14,7 +14,7 @@ const AccessoriesTab: FC = () => {
   const load = async () => {
     setLoading(true);
     setError(false);
-    const { data, error } = await supabase.from('accessories').select('*').order('name');
+    const { data, error } = await supabase.from('hd360_accessories').select('*').order('name');
     if (error) setError(true);
     else setAccessories(data || []);
     setLoading(false);
@@ -24,7 +24,7 @@ const AccessoriesTab: FC = () => {
 
   const deleteAccessory = async (id: string) => {
     setAccessories((prev) => prev.filter((a) => a.id !== id));
-    await supabase.from('accessories').delete().eq('id', id);
+    await supabase.from('hd360_accessories').delete().eq('id', id);
   };
 
   if (loading) return <LoadingState text="Carregando acessórios..." />;
@@ -87,9 +87,9 @@ const AccessoryForm: FC<{ accessory: Accessory | null; onClose: () => void; onSa
     setSaving(true);
     const payload = { name: name.trim(), price: parseFloat(price), image_url: imageUrl.trim() || null };
     if (accessory) {
-      await supabase.from('accessories').update(payload).eq('id', accessory.id);
+      await supabase.from('hd360_accessories').update(payload).eq('id', accessory.id);
     } else {
-      await supabase.from('accessories').insert(payload);
+      await supabase.from('hd360_accessories').insert(payload);
     }
     setSaving(false);
     onSaved();

@@ -33,7 +33,7 @@ const SettingsTab: FC = () => {
   const load = async () => {
     setLoading(true);
     setError(false);
-    const { data, error } = await supabase.from('store_settings').select('*').eq('id', 1).maybeSingle();
+    const { data, error } = await supabase.from('hd360_store_settings').select('*').eq('id', 1).maybeSingle();
     if (error || !data) {
       setError(true);
     } else {
@@ -64,7 +64,7 @@ const SettingsTab: FC = () => {
     setSaving(true);
     setSaveError(false);
     setSaved(false);
-    const { error } = await supabase.from('store_settings').update({
+    const { error } = await supabase.from('hd360_store_settings').update({
       upsell_enabled: upsellEnabled,
       hero_title: heroTitle.trim(),
       hero_subtitle: heroSubtitle.trim(),
